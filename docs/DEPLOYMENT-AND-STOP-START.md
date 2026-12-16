@@ -62,4 +62,4 @@ kubectl --context=minikube get deployment -n farmdirect -o custom-columns=NAME:.
 kubectl --context=minikube logs deployment/api-gateway -n farmdirect --since=10m
 ```
 
-All 12 deployments should show 1/1 ready and all three PVCs should remain Bound. Database backup limitation is documented in [project status](FINAL-PROJECT-STATUS.md); take and verify complete fresh backups before maintenance.
+All 12 deployments should show 1/1 ready and all three PVCs should remain Bound. Database backup limitations must be reviewed before maintenance; take and verify complete fresh backups before maintenance.

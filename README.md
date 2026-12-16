@@ -302,5 +302,4 @@ kubectl --context minikube get pvc -n farmdirect
 - [Troubleshooting](docs/TROUBLESHOOTING.md)
 - [Demo Guide](docs/demo-guide.md)
 - [Deployment and Stop/Start](docs/DEPLOYMENT-AND-STOP-START.md)
-- [Project Status](docs/FINAL-PROJECT-STATUS.md)
 - [Test Results](docs/TEST-RESULTS.md)

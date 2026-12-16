@@ -611,54 +611,7 @@ kubectl --context=minikube get deployments,pods,services,pvc -n farmdirect
 
 Starting a stopped profile may change runtime availability; the `get` command is read-only. Wait for all Deployments to become ready and recreate the frontend/Gateway tunnels as in §1.3. The PVCs and database records should remain. **Never run `minikube delete`, delete the `farmdirect` namespace/PVCs/PVs, the legacy cleanup script, `docker compose down -v`, or `docker system prune` as shutdown steps.** Those operations may irreversibly remove data or unrelated images.
 
-## 10. Live deployment verification snapshot
-
-This section records the final read-only audit. **LIVE VERIFIED** means the command/request was executed against the current Minikube deployment during this audit. **SOURCE VERIFIED** means confirmed from checked-in source only. **PREVIOUSLY REPORTED** refers to evidence recorded in the project status/evaluation docs, not rerun here. **NOT VERIFIED** means this audit did not establish the behavior.
-
-### Deployment and databases
-
-- `kubectl --context=minikube config current-context` returned `minikube`; Minikube host, kubelet, and API server were Running.
-- All 12 Deployments were `1/1` ready; all 12 Pods were `Running` and Ready; every Service had endpoints. `postgres-data`, `mongo-data`, and `mysql-data` were `Bound` at 2Gi.
-- Eureka returned six applications, each with one `UP` instance: API Gateway, Auth, Farmer, Consumer, Product, and Order.
-- Through temporary Gateway and Frontend port-forwards, Gateway Actuator reported `UP`, `GET /products` returned HTTP 200, and Frontend `/` returned HTTP 200. All temporary forwards were stopped after checks.
-- PostgreSQL listed `auth_db`, `farmer_db`, and `consumer_db`. Current read-only counts: 4 Farmer profiles, 6 Consumer profiles, and one FARMER Auth account linked to an existing Farmer profile. MongoDB `product_db` contained 10 products; MySQL `order_db` contained 1 order.
-- The previously recorded product ID `6b10fca9b591dd55279538c8` was not present in the current MongoDB query. Its earlier reported 2.5kg stock value is therefore **not current verified evidence**. No product or stock was changed during this audit.
-
-### Synchronous communication
-
-- **LIVE VERIFIED 2026-12-03:** ADMIN `GET /products/farmers/1/eligibility` through the Gateway returned HTTP 200 and `{"farmerId":1,"eligible":true}`; the same request without a token returned HTTP 401.
-- Product Service's `Starting`/`Completed farmer eligibility Feign check` and Farmer Service's `Received farmer eligibility diagnostic request` logs recorded the same generated diagnostic ID. This confirms the running Product image made the synchronous OpenFeign request to the running Farmer image.
-- **READ-ONLY:** the endpoint only fetches Farmer data and computes eligibility. Product count remained 10, the projected product ID/quantity/status hash matched its pre-rollout value, and the existing order snapshot remained unchanged.
-- Ordinary Product catalogue GETs still do not invoke FarmerClient. Use this explicit ADMIN diagnostic GET to demonstrate the call; product POST is not needed.
-
-### Asynchronous communication
-
-- RabbitMQ reported durable direct exchange `farmdirect.orders` and `farmdirect.orders.dlx`.
-- `consumer.order-events` had 0 pending messages and 1 active consumer; `consumer.order-events.dlq` had 0 pending messages and no consumer.
-- Live bindings routed `order.placed`, `order.cancelled`, `order.delivered`, and `farmer.rated` from `farmdirect.orders` to `consumer.order-events`; `order.dead` routed from the DLX to the DLQ.
-- MySQL had 3 published outbox rows (one each for `order.placed`, `order.delivered`, and `farmer.rated`). Consumer PostgreSQL had 3 processed event IDs; comparing IDs in memory, all 3 published IDs matched processed IDs. Identifiers were not printed.
-- No matching publisher/consumer event lines appeared in the current 24-hour application log query. The live outbox/consumer ID match demonstrates publication and processing evidence from persisted state; earlier docs separately report matching publication/consumption logs. No order or message was created/purged in this audit.
-
-### Gateway security verification
-
-Requests went through the Kubernetes `api-gateway` Service using temporary local port-forwards; no direct Order Service URL was used. Status-only results:
-
-| Request | Observed status |
-|---|---:|
-| Public `GET /products` without token | 200 |
-| `GET /orders/admin` without token | 401 |
-| ADMIN `GET /orders/admin` | 200 |
-| ADMIN `GET /orders/farmer/1` | 403 |
-
-The authenticated requests used the configured ADMIN credentials privately; no credentials or JWT were printed. The last result matches the Gateway's FARMER-only matcher. Farmer-own versus other-farmer live requests were not run because no Farmer login credential was available. Gateway application logs did not emit request-level matcher decisions.
-
-### Resilience and image identity
-
-- **LIVE VERIFIED now:** Product Service is healthy at `1/1`; the final read-only check found all 12 Deployments ready and all three PVCs Bound. No outage was induced in this audit.
-- **PREVIOUSLY REPORTED:** `TEST-RESULTS.md` record the controlled Product Service outage: independent Farmer/Consumer calls returned 200, dependent order returned 503, then Product was restored to one replica and order/stock consistency was checked.
-- **LIVE IMAGE METADATA:** after replacing stale cached tags with explicit Docker image archives, the Gateway, Product, and Farmer Pod image IDs matched the new builds (`77b9169b…`, `996d8ba6…`, and `a3f85a5a…`, respectively). The three services completed rollout and were Ready. A normal direct `minikube image load <same-tag>` left stale IDs in this profile; `scripts/deploy-minikube.ps1` now exports each image to a unique temporary archive and loads it with `--overwrite=true`, then removes only that temporary archive. Other service images were not changed.
-
-## Final read-only health check
+## 10. Final read-only health check
 
 ```powershell
 kubectl --context=minikube get nodes

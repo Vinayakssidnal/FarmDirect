@@ -18,6 +18,6 @@ See [Deployment and safe stop/start](DEPLOYMENT-AND-STOP-START.md) for starting 
 
 See [Troubleshooting](TROUBLESHOOTING.md) for Docker, Minikube, Kubernetes, database, messaging, authentication, and application issues.
 
-## Deployment and test status
+## Test results
 
-See [Project status](FINAL-PROJECT-STATUS.md) for known limitations and backup information, and [Test results](TEST-RESULTS.md) for automated checks and recorded deployment verification.
+See [Test Results](TEST-RESULTS.md) for automated checks and verification details.
