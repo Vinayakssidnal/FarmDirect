@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: farmdirect-config
+  namespace: farmdirect
+data:
+  EUREKA_URL: "http://eureka-server:8761/eureka"
+  EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
+  FARMER_DB_HOST: "postgres"
+  FARMER_DB_PORT: "5432"
+  CONSUMER_DB_HOST: "postgres"
+  CONSUMER_DB_PORT: "5432"
+  ORDER_DB_HOST: "mysql"
+  ORDER_DB_PORT: "3306"
+  MONGO_URI: "mongodb://mongodb:27017/product_db"
+  RABBITMQ_HOST: "rabbitmq"
+  RABBITMQ_PORT: "5672"
+  AUTH_DB_HOST: "postgres"
+  AUTH_DB_PORT: "5432"
+  AUTH_DB_USER: "postgres"
+  SPRING_PROFILES_ACTIVE: "kubernetes"
+  FARMDIRECT_DEMO_SEED_ENABLED: "true"

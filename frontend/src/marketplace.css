@@ -1,0 +1,23 @@
+.detail-page{max-width:1000px;min-height:75vh;margin:45px auto;padding:0 20px 60px}
+.detail-card{display:grid;grid-template-columns:1fr 1fr;gap:42px;align-items:center;margin-top:20px;padding:25px;background:#fff;border:1px solid #e8ece5;border-radius:6px}
+.detail-art{min-height:390px;border-radius:5px;background:#edf2e7;display:grid;place-items:center;align-content:center;gap:20px;color:#62805d}
+.detail-art>span{font-size:12px;text-transform:capitalize}
+.detail-copy h1{font:600 38px Georgia;color:#193b2a;margin:12px 0}
+.detail-copy>p{font-size:13px;color:#778078;line-height:1.6}
+.detail-price{font-size:23px!important;color:#315b3e!important;font-weight:700}
+.detail-price small{font-size:12px;font-weight:400}
+.farmer-detail{display:flex;gap:10px;align-items:center;padding:15px 0;margin:20px 0;border-block:1px solid #edf0e9;color:#62805d}
+.farmer-detail div{display:grid;gap:5px}
+.farmer-detail small{font-size:10px;color:#7a8379}
+.detail-copy label{display:grid;gap:7px;max-width:180px;margin:18px 0;color:#718071;font-size:11px}
+.detail-copy input,.review-form select,.review-form textarea{border:1px solid #dfe6dc;border-radius:4px;padding:10px;font:12px Inter, system-ui;background:#fff}
+.detail-copy .primary:disabled{opacity:.5}
+.product-actions{display:flex;align-items:end;gap:7px;flex-wrap:wrap}
+.product-actions label{display:grid;gap:4px;color:#718071;font-size:9px}
+.product-actions input{width:85px;height:30px;border:1px solid #dfe6dc;border-radius:4px;padding:4px 6px;font:11px Inter, system-ui}
+.danger-action{color:#934c43;border-color:#efdfdc;background:#fbf2f0}
+.review-form{display:grid;grid-template-columns:140px 1fr auto;gap:10px;align-items:end;margin-top:14px;padding-top:12px;border-top:1px solid #eff1ed}
+.review-form label{display:grid;gap:5px;color:#718071;font-size:10px}
+.review-form textarea{min-height:38px;resize:vertical}
+.saved-review{padding:9px 11px;background:#f7f8f3;border-radius:4px;font-style:italic}
+@media(max-width:700px){.detail-page{margin:25px auto}.detail-card{grid-template-columns:1fr;gap:24px;padding:16px}.detail-art{min-height:250px}.detail-copy h1{font-size:31px}.product-row{grid-template-columns:1fr 1fr!important}.product-actions{grid-column:1/-1}.review-form{grid-template-columns:1fr}.review-form button{justify-self:start}}

@@ -1,0 +1,4 @@
+.toast-stack{position:fixed;z-index:1000;top:1rem;right:1rem;display:grid;gap:.6rem;max-width:min(26rem,calc(100vw - 2rem))}
+.app-toast{padding:.85rem 1rem;border-radius:.65rem;background:#fff;color:#193323;box-shadow:0 8px 28px #1738212b;border-left:4px solid #b45309;font-size:.95rem}
+.app-toast.success{border-left-color:#23834a}.app-toast.error{border-left-color:#bd3232}
+.system-checks{display:grid;gap:.65rem}.system-checks .dash-row{display:grid;grid-template-columns:minmax(10rem,1fr) auto;gap:.4rem 1rem;align-items:center}.system-checks .dash-row span,.system-checks .dash-row small{grid-column:1/-1}.system-status.up{color:#187344}.system-status.down{color:#b42318}.system-status.unknown{color:#775c17}.system-actions{display:flex;flex-wrap:wrap;gap:.5rem}

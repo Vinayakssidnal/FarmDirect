@@ -1,0 +1,31 @@
+target/
+*.iml
+.idea/
+.vscode/
+*.log
+.env
+.env.*
+!/.env.example
+/k8s/secrets/*.yaml
+!/k8s/secrets/secrets.yaml.example
+/k8s/secrets/*.yml
+!/k8s/secrets/secrets.yml.example
+*.secret.yaml
+*.secrets.yaml
+*.secret.yml
+*.secrets.yml
+/.m2/
+/frontend/node_modules/
+/frontend/dist/
+*.tsbuildinfo
+
+/backups/
+
+# Local audit output
+/-
+
+# Exclude college evaluation and assessment documents only
+/docs/FINAL-20-MARK-EVALUATION.md
+/docs/LAB-EVALUATION.md
+/docs/evaluation-checklist.md
+/docs/FINAL-PROJECT-STATUS.md
