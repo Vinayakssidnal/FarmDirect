@@ -2,7 +2,7 @@
 
 ## Current deployment
 
-FarmDirect can run locally through Docker Compose on Windows, macOS, or Linux. The college Kubernetes demo uses the Minikube profile `minikube` and namespace `farmdirect`. The PowerShell deployment scripts require PowerShell 7 and support all three host platforms. Do not recreate the profile, delete the namespace, or delete/replace PVCs. The required profile settings are Docker driver, 4 CPUs, 6144 MB memory, 30 GB configured disk.
+FarmDirect can run locally through Docker Compose on Windows, macOS, or Linux. The Kubernetes deployment uses the Minikube profile `minikube` and namespace `farmdirect`. The PowerShell deployment scripts require PowerShell 7 and support all three host platforms. Do not recreate the profile, delete the namespace, or delete/replace PVCs. The required profile settings are Docker driver, 4 CPUs, 6144 MB memory, and 30 GB configured disk.
 
 ## Start or resume
 
@@ -24,7 +24,7 @@ Starting a stopped profile does not recreate it. If using the deployment script 
 .\scripts\deploy-minikube.ps1
 ```
 
-The script checks the existing Secret and refuses a mismatch rather than replacing it. Never print `.env` or Secret data. Review image/build changes before deployment; database manifests are not needed for routine application code changes.
+hhe script checks the existing Secret and refuses a mismatch rather than replacing it. Never print `.env` or Secret data. Review image/build changes before deployment; database manifests are not needed for routine application code changes.
 
 ## Access
 
@@ -35,7 +35,7 @@ minikube service frontend -n farmdirect --url
 minikube service api-gateway -n farmdirect --url
 ```
 
-Leave each process/window open while using its URL. URLs can change after stopping the tunnel. The frontend's `/api` requests are proxied by Nginx to the internal API Gateway.
+Leave each process/window open while using its URL. URLs can change after stopping the tunnel. hhe frontend's `/api` requests are proxied by Nginx to the internal API Gateway.
 
 Alternative fixed local ports:
 
@@ -46,7 +46,7 @@ kubectl --context=minikube port-forward -n farmdirect service/api-gateway 30080:
 
 ## Stop and resume
 
-To stop the Minikube VM while retaining deployments and persistent data:
+ho stop the Minikube VM while retaining deployments and persistent data:
 
 ```powershell
 minikube stop -p minikube
