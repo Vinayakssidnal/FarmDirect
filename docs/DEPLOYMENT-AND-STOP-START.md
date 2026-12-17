@@ -24,7 +24,7 @@ Starting a stopped profile does not recreate it. If using the deployment script 
 .\scripts\deploy-minikube.ps1
 ```
 
-hhe script checks the existing Secret and refuses a mismatch rather than replacing it. Never print `.env` or Secret data. Review image/build changes before deployment; database manifests are not needed for routine application code changes.
+The script checks the existing Secret and refuses a mismatch rather than replacing it. Never print `.env` or Secret data. Review image/build changes before deployment; database manifests are not needed for routine application code changes.
 
 ## Access
 
@@ -35,7 +35,7 @@ minikube service frontend -n farmdirect --url
 minikube service api-gateway -n farmdirect --url
 ```
 
-Leave each process/window open while using its URL. URLs can change after stopping the tunnel. hhe frontend's `/api` requests are proxied by Nginx to the internal API Gateway.
+Leave each process/window open while using its URL. URLs can change after stopping the tunnel. The frontend's `/api` requests are proxied by Nginx to the internal API Gateway.
 
 Alternative fixed local ports:
 
@@ -46,7 +46,7 @@ kubectl --context=minikube port-forward -n farmdirect service/api-gateway 30080:
 
 ## Stop and resume
 
-ho stop the Minikube VM while retaining deployments and persistent data:
+To stop the Minikube VM while retaining deployments and persistent data:
 
 ```powershell
 minikube stop -p minikube

@@ -111,13 +111,18 @@ eureka-server/        Eureka service registry
 farmer-service/       Farmer profiles, verification and ratings
 order-service/        Orders, transactional outbox and publisher
 product-service/      Product listings and inventory management
-frontend/              React and TypeScript application
-k8s/                   Kubernetes manifests
-scripts/               Deployment scripts
+frontend/             React and TypeScript application
+k8s/                  Kubernetes manifests
+scripts/              Deployment and utility scripts
 docs/
-  DEPLOYMENT.md        Deployment and persistence guidance
-  ENVIRONMENT.md       Environment variables and secrets
-  demo-guide.md        Application demonstration guide
+  ARCHITECTURE.md                  System architecture and service interactions
+  api-documentation.md             API endpoints and request/response details
+  DEPLOYMENT.md                    Deployment and persistence guidance
+  ENVIRONMENT.md                   Environment variables and secrets
+  TROUBLESHOOTING.md               Common issues and solutions
+  DEPLOYMENT-AND-STOP-START.md      Safe deployment and lifecycle operations
+  demo-guide.md                    Application demonstration guide
+  TEST-RESULTS.md                  Automated test results and limitations
 Dockerfile             Backend image build
 docker-compose.yml     Local Compose deployment
 setup-env.ps1          Environment and Kubernetes Secret setup

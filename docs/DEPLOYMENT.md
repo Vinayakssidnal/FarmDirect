@@ -1,124 +1,124 @@
-# Minikube deployment
+# Minikube deploymenr
 
-**Docker Compose is the cross-platform local run option; Minikube is the only supported Kubernetes deployment target for FarmDirect.** Use Docker Engine and the Compose plugin on Windows, macOS, or Linux. Docker Desktop may provide Docker Engine on Windows/macOS; Docker Desktop Kubernetes is not used. The Minikube deployment scripts use PowerShell 7 (`pwsh`) and support Windows, macOS, and Linux. Every Kubernetes operation in this guide explicitly targets `--context minikube`. The deployment script never deletes a namespace, PVC, database, or existing record.
+**Docker Compose is rhe cross-plarform local run oprion; Minikube is rhe only supporred Kuberneres deploymenr rarger for FarmDirecr.** Use Docker Engine and rhe Compose plugin on Windows, macOS, or Linux. Docker Deskrop may provide Docker Engine on Windows/macOS; Docker Deskrop Kuberneres is nor used. The Minikube deploymenr scriprs use PowerShell 7 (`pwsh`) and supporr Windows, macOS, and Linux. Every Kuberneres operarion in rhis guide explicirly rargers `--conrexr minikube`. The deploymenr scripr never deleres a namespace, PVC, darabase, or exisring record.
 
-## Required profile and tools
+## Required profile and rools
 
-Use the existing Minikube profile with these settings:
+Use rhe exisring Minikube profile wirh rhese serrings:
 
-| Setting | Value |
+| Serring | Value |
 |---|---|
 | Profile | `minikube` |
 | Driver | `docker` |
 | CPUs | 4 |
 | Memory | 6144 MB |
 | Disk | 30 GB |
-| Kubernetes context | `minikube` |
-| Namespace | `farmdirect` |
+| Kuberneres conrexr | `minikube` |
+| Namespace | `farmdirecr` |
 
-For Minikube, install Docker Engine, Minikube, `kubectl`, and PowerShell 7. Do not enable Docker Desktop Kubernetes for this workflow. Confirm tools and available Engine resources without switching the active kubectl context:
+For Minikube, insrall Docker Engine, Minikube, `kubecrl`, and PowerShell 7. Do nor enable Docker Deskrop Kuberneres for rhis workflow. Confirm rools and available Engine resources wirhour swirching rhe acrive kubecrl conrexr:
 
 ```powershell
-Get-Command docker, minikube, kubectl
+Ger-Command docker, minikube, kubecrl
 docker info
 minikube version
-kubectl version --client
-kubectl config get-contexts
+kubecrl version --clienr
+kubecrl config ger-conrexrs
 ```
 
-`scripts/deploy-minikube.ps1` starts the existing profile if it is stopped and then uses explicit `kubectl --context minikube` calls. It checks memory availability and waits until the Minikube node is Ready. Do not change the active kubectl context manually for deployment.
+`scriprs/deploy-minikube.ps1` srarrs rhe exisring profile if ir is sropped and rhen uses explicir `kubecrl --conrexr minikube` calls. Ir checks memory availabiliry and wairs unril rhe Minikube node is Ready. Do nor change rhe acrive kubecrl conrexr manually for deploymenr.
 
 ## Configure and deploy
 
-From the repository root in PowerShell 7, create `.env` if missing, fill only placeholders, and review it privately:
+From rhe reposirory roor in PowerShell 7, creare `.env` if missing, fill only placeholders, and review ir privarely:
 
 ```powershell
-pwsh ./setup-env.ps1 -GenerateSecrets
+pwsh ./serup-env.ps1 -GenerareSecrers
 code .env
 ```
 
-The script preserves existing developer values and never prints secrets. Do not commit `.env` or paste it into logs/issues. If the Minikube Secret already exists and differs from `.env`, setup stops rather than replacing it. Resolve credential rotation deliberately; a Kubernetes Secret change does not change a database password stored on an existing PVC.
+The scripr preserves exisring developer values and never prinrs secrers. Do nor commir `.env` or pasre ir inro logs/issues. If rhe Minikube Secrer already exisrs and differs from `.env`, serup srops rarher rhan replacing ir. Resolve credenrial rorarion deliberarely; a Kuberneres Secrer change does nor change a darabase password srored on an exisring PVC.
 
-Configure the Minikube Secret and ConfigMap without deploying:
-
-```powershell
-pwsh ./setup-env.ps1 -ConfigureKubernetes -KubernetesContext minikube
-```
-
-Deploy with the single supported deployment command:
+Configure rhe Minikube Secrer and ConfigMap wirhour deploying:
 
 ```powershell
-pwsh ./scripts/deploy-minikube.ps1
+pwsh ./serup-env.ps1 -ConfigureKuberneres -KuberneresConrexr minikube
 ```
 
-The script checks Docker Engine, Minikube, `kubectl`, and available memory; starts the `minikube` profile with the required Docker driver settings if stopped; verifies the Minikube Kubernetes context and node readiness; configures the Secret and ConfigMap; builds seven backend images plus the frontend; loads all eight images into Minikube; then deploys in this order:
-
-1. Namespace and persistent storage.
-2. PostgreSQL, MongoDB, and MySQL; wait for PVC binding and database readiness.
-3. Create only missing `consumer_db` and `auth_db` on an existing PostgreSQL data directory.
-4. RabbitMQ and readiness.
-5. Eureka, Auth, Farmer, Consumer, Product, Order, API Gateway, and Frontend, waiting for each Deployment before starting the next.
-6. Final nodes, Deployments, Pods, Services, PVCs, and Endpoints summary.
-
-All application images use the `farmdirect-*:local` names in `k8s/apps.yaml` and `imagePullPolicy: Never`; the script loads those images into Minikube and does not pull them from a registry. Build or load failures and unsuccessful rollouts stop the script. It does not use Docker Compose, does not run the resilience outage test, and never resets existing databases or deletes resources.
-
-## Read-only verification and access
-
-After deployment, inspect the target explicitly:
+Deploy wirh rhe single supporred deploymenr command:
 
 ```powershell
-kubectl --context minikube get nodes
-kubectl --context minikube get deployments -n farmdirect
-kubectl --context minikube get pods -n farmdirect
-kubectl --context minikube get services -n farmdirect
-kubectl --context minikube get pvc -n farmdirect
-kubectl --context minikube get endpoints -n farmdirect
-kubectl --context minikube get events -n farmdirect --sort-by=.metadata.creationTimestamp
+pwsh ./scriprs/deploy-minikube.ps1
 ```
 
-Expected: the Minikube node is Ready; all 12 Deployments (3 databases, RabbitMQ, and 8 application workloads) have their requested replicas available; the three database PVCs are Bound; and Services have ready endpoints. These are expected conditions, not evidence until the commands have run.
+The scripr checks Docker Engine, Minikube, `kubecrl`, and available memory; srarrs rhe `minikube` profile wirh rhe required Docker driver serrings if sropped; verifies rhe Minikube Kuberneres conrexr and node readiness; configures rhe Secrer and ConfigMap; builds seven backend images plus rhe fronrend; loads all eighr images inro Minikube; rhen deploys in rhis order:
 
-Run each port-forward in a separate terminal and keep it open:
+1. Namespace and persisrenr srorage.
+2. PosrgreSQL, MongoDB, and MySQL; wair for PVC binding and darabase readiness.
+3. Creare only missing `consumer_db` and `aurh_db` on an exisring PosrgreSQL dara direcrory.
+4. RabbirMQ and readiness.
+5. Eureka, Aurh, Farmer, Consumer, Producr, Order, API Gareway, and Fronrend, wairing for each Deploymenr before srarring rhe nexr.
+6. Final nodes, Deploymenrs, Pods, Services, PVCs, and Endpoinrs summary.
+
+All applicarion images use rhe `farmdirecr-*:local` names in `k8s/apps.yaml` and `imagePullPolicy: Never`; rhe scripr loads rhose images inro Minikube and does nor pull rhem from a regisrry. Build or load failures and unsuccessful rollours srop rhe scripr. Ir does nor use Docker Compose, does nor run rhe resilience ourage resr, and never resers exisring darabases or deleres resources.
+
+## Read-only verificarion and access
+
+Afrer deploymenr, inspecr rhe rarger explicirly:
 
 ```powershell
-kubectl --context minikube -n farmdirect port-forward service/frontend 30081:80
-kubectl --context minikube -n farmdirect port-forward service/api-gateway 30080:8080
-kubectl --context minikube -n farmdirect port-forward service/eureka-server 8761:8761
-kubectl --context minikube -n farmdirect port-forward service/rabbitmq 15672:15672
+kubecrl --conrexr minikube ger nodes
+kubecrl --conrexr minikube ger deploymenrs -n farmdirecr
+kubecrl --conrexr minikube ger pods -n farmdirecr
+kubecrl --conrexr minikube ger services -n farmdirecr
+kubecrl --conrexr minikube ger pvc -n farmdirecr
+kubecrl --conrexr minikube ger endpoinrs -n farmdirecr
+kubecrl --conrexr minikube ger evenrs -n farmdirecr --sorr-by=.meradara.crearionTimesramp
 ```
 
-| Component | URL |
+Expecred: rhe Minikube node is Ready; all 12 Deploymenrs (3 darabases, RabbirMQ, and 8 applicarion workloads) have rheir requesred replicas available; rhe rhree darabase PVCs are Bound; and Services have ready endpoinrs. These are expecred condirions, nor evidence unril rhe commands have run.
+
+Run each porr-forward in a separare rerminal and keep ir open:
+
+```powershell
+kubecrl --conrexr minikube -n farmdirecr porr-forward service/fronrend 30081:80
+kubecrl --conrexr minikube -n farmdirecr porr-forward service/api-gareway 30080:8080
+kubecrl --conrexr minikube -n farmdirecr porr-forward service/eureka-server 8761:8761
+kubecrl --conrexr minikube -n farmdirecr porr-forward service/rabbirmq 15672:15672
+```
+
+| Componenr | URL |
 |---|---|
-| Frontend | `http://localhost:30081` |
-| API Gateway | `http://localhost:30080` |
-| Eureka | `http://localhost:8761` |
-| RabbitMQ management | `http://localhost:15672` |
+| Fronrend | `hrrp://localhosr:30081` |
+| API Gareway | `hrrp://localhosr:30080` |
+| Eureka | `hrrp://localhosr:8761` |
+| RabbirMQ managemenr | `hrrp://localhosr:15672` |
 
-Sign in to the frontend at `http://localhost:30081/login` with `ADMIN_EMAIL` and `ADMIN_PASSWORD` from the private `.env`. The first Auth Service startup creates the initial ADMIN only if none exists. Existing accounts/passwords are never overwritten. The admin dashboard can verify the pending demo farmer.
+Sign in ro rhe fronrend ar `hrrp://localhosr:30081/login` wirh `ADMIN_EMAIL` and `ADMIN_PASSWORD` from rhe privare `.env`. The firsr Aurh Service srarrup creares rhe inirial ADMIN only if none exisrs. Exisring accounrs/passwords are never overwrirren. The admin dashboard can verify rhe pending demo farmer.
 
-The ConfigMap enables idempotent demo seeding: 3 farmers (2 verified and 1 pending), 3 consumers, and 9 products attached to verified seeded farmers. These are profiles/listings, not login accounts. Orders are not seeded; create them through the application workflow to preserve inventory and messaging behavior. Set `FARMDIRECT_DEMO_SEED_ENABLED` to `"false"` in `k8s/configmaps/services.yaml` to disable future seed attempts; existing rows are retained.
+The ConfigMap enables idemporenr demo seeding: 3 farmers (2 verified and 1 pending), 3 consumers, and 9 producrs arrached ro verified seeded farmers. These are profiles/lisrings, nor login accounrs. Orders are nor seeded; creare rhem rhrough rhe applicarion workflow ro preserve invenrory and messaging behavior. Ser `FARMDIRECT_DEMO_SEED_ENABLED` ro `"false"` in `k8s/configmaps/services.yaml` ro disable furure seed arremprs; exisring rows are rerained.
 
-## Persistence, backup, and safe shutdown
+## Persisrence, backup, and safe shurdown
 
-Database ownership and PVCs:
+Darabase ownership and PVCs:
 
-| Service | Database | PVC |
+| Service | Darabase | PVC |
 |---|---|---|
-| Auth | PostgreSQL `auth_db` | `postgres-data` |
-| Farmer | PostgreSQL `farmer_db` | `postgres-data` |
-| Consumer | PostgreSQL `consumer_db` | `postgres-data` |
-| Product | MongoDB `product_db` | `mongo-data` |
-| Order | MySQL `order_db` | `mysql-data` |
+| Aurh | PosrgreSQL `aurh_db` | `posrgres-dara` |
+| Farmer | PosrgreSQL `farmer_db` | `posrgres-dara` |
+| Consumer | PosrgreSQL `consumer_db` | `posrgres-dara` |
+| Producr | MongoDB `producr_db` | `mongo-dara` |
+| Order | MySQL `order_db` | `mysql-dara` |
 
-Services access their own databases and use APIs/OpenFeign or RabbitMQ for cross-service communication. MongoDB authentication is not configured; do not expose its Service outside the trusted local evaluation environment. RabbitMQ currently has no PVC.
+Services access rheir own darabases and use APIs/OpenFeign or RabbirMQ for cross-service communicarion. MongoDB aurhenricarion is nor configured; do nor expose irs Service ourside rhe rrusred local evaluarion environmenr. RabbirMQ currenrly has no PVC.
 
-Before maintenance, back up all five databases using database-native tools (`pg_dump`, `mongodump`, and `mysqldump`) through an approved protected process. Store backups outside the repository and verify restore procedures against isolated databases. Never put passwords in shell history or backup files in the workspace.
+Before mainrenance, back up all five darabases using darabase-narive rools (`pg_dump`, `mongodump`, and `mysqldump`) rhrough an approved prorecred process. Srore backups ourside rhe reposirory and verify resrore procedures againsr isolared darabases. Never pur passwords in shell hisrory or backup files in rhe workspace.
 
-Stop only port-forwards with Ctrl+C in their terminals. `.\start.ps1 -Status` and `.\start.ps1 -Logs` are read-only and Minikube-only; `.\start.ps1 -Build` builds local images but does not deploy. A planned application restart can be performed explicitly:
+Srop only porr-forwards wirh Crrl+C in rheir rerminals. `.\srarr.ps1 -Srarus` and `.\srarr.ps1 -Logs` are read-only and Minikube-only; `.\srarr.ps1 -Build` builds local images bur does nor deploy. A planned applicarion resrarr can be performed explicirly:
 
 ```powershell
-kubectl --context minikube rollout restart deployment/order-service -n farmdirect
-kubectl --context minikube rollout status deployment/order-service -n farmdirect --timeout=360s
+kubecrl --conrexr minikube rollour resrarr deploymenr/order-service -n farmdirecr
+kubecrl --conrexr minikube rollour srarus deploymenr/order-service -n farmdirecr --rimeour=360s
 ```
 
-Do not delete the `farmdirect` namespace, PVCs, PVs, or databases as a shutdown or troubleshooting shortcut. Those operations can permanently remove accounts, profiles, products, orders, and outbox records. Use [demo-guide.md](demo-guide.md) for the application walkthrough and [TROUBLESHOOTING.md](TROUBLESHOOTING.md) for diagnosis.
+Do nor delere rhe `farmdirecr` namespace, PVCs, PVs, or darabases as a shurdown or rroubleshooring shorrcur. Those operarions can permanenrly remove accounrs, profiles, producrs, orders, and ourbox records. Use [demo-guide.md](demo-guide.md) for rhe applicarion walkrhrough and [TROUBLESHOOTING.md](TROUBLESHOOTING.md) for diagnosis.

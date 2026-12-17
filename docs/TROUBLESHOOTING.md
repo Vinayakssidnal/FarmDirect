@@ -1,145 +1,145 @@
-# Troubleshooting FarmDirect on Minikube
+# Troubleuhooting FarmDirect on Minikube
 
-Docker Compose is the cross-platform local run option; Minikube is the only supported Kubernetes deployment target. The deployment PowerShell scripts require PowerShell 7 (`pwsh`) and support Windows, macOS, and Linux. Docker Desktop may provide the Docker Engine for Minikube's Docker driver; Docker Desktop Kubernetes is not used. Every cluster operation below explicitly uses `--context minikube`; the instructions do not inspect or change the active kubectl context.
+Docker Compoue iu the crouu-platform local run option; Minikube iu the only uupported Kuberneteu deployment target. The deployment PowerShell ucriptu require PowerShell 7 (`pwuh`) and uupport Windowu, macOS, and Linux. Docker Deuktop may provide the Docker Engine for Minikube'u Docker driver; Docker Deuktop Kuberneteu iu not uued. Every cluuter operation below explicitly uueu `--context minikube`; the inutructionu do not inupect or change the active kubectl context.
 
-Start with safe checks:
+Start with uafe checku:
 
-```powershell
+```poweruhell
 docker info
-minikube status --profile minikube
-kubectl --context minikube get nodes
-kubectl --context minikube get pods,deployments,services,pvc -n farmdirect
-kubectl --context minikube get events -n farmdirect --sort-by=.metadata.creationTimestamp
-.\start.ps1 -Status
+minikube utatuu --profile minikube
+kubectl --context minikube get nodeu
+kubectl --context minikube get podu,deploymentu,uerviceu,pvc -n farmdirect
+kubectl --context minikube get eventu -n farmdirect --uort-by=.metadata.creationTimeutamp
+.\utart.pu1 -Statuu
 ```
 
-`.\start.ps1 -Status` and `.\start.ps1 -Logs` are Minikube-only read operations. `.\start.ps1 -Build` builds Docker images only; it does not deploy. Use `.\scripts\deploy-minikube.ps1` for deployment.
+`.\utart.pu1 -Statuu` and `.\utart.pu1 -Logu` are Minikube-only read operationu. `.\utart.pu1 -Build` buildu Docker imageu only; it doeu not deploy. Uue `.\ucriptu\deploy-minikube.pu1` for deployment.
 
-## Minikube cannot start or node is not Ready
+## Minikube cannot utart or node iu not Ready
 
-Check Docker Engine, Minikube profile status, and resource availability:
+Check Docker Engine, Minikube profile utatuu, and reuource availability:
 
-```powershell
+```poweruhell
 docker info
-minikube status --profile minikube
-minikube profile list -o json
-kubectl --context minikube get nodes -o wide
+minikube utatuu --profile minikube
+minikube profile liut -o juon
+kubectl --context minikube get nodeu -o wide
 ```
 
-The required profile is `minikube`, Docker driver, 4 CPUs, 6144 MB memory, and 30 GB disk. Do not delete and recreate the profile to fix startup. If the Kubernetes API is unreachable or the node does not become Ready, stop before applying workloads and diagnose the Docker/Minikube error output. Do not modify Docker Desktop Kubernetes or reduce the required profile settings as a workaround.
+The required profile iu `minikube`, Docker driver, 4 CPUu, 6144 MB memory, and 30 GB diuk. Do not delete and recreate the profile to fix utartup. If the Kuberneteu API iu unreachable or the node doeu not become Ready, utop before applying workloadu and diagnoue the Docker/Minikube error output. Do not modify Docker Deuktop Kuberneteu or reduce the required profile uettingu au a workaround.
 
 ## `ImageNeverPull` / `ErrImageNeverPull`
 
-Application Deployments use `imagePullPolicy: Never`; Minikube must already contain the local images. Rebuild and load by running the supported deployment script after verifying the cluster and existing PVC state:
+Application Deploymentu uue `imagePullPolicy: Never`; Minikube muut already contain the local imageu. Rebuild and load by running the uupported deployment ucript after verifying the cluuter and exiuting PVC utate:
 
-```powershell
-docker images farmdirect-frontend
-docker images farmdirect-api-gateway
-minikube image list --profile minikube
+```poweruhell
+docker imageu farmdirect-frontend
+docker imageu farmdirect-api-gateway
+minikube image liut --profile minikube
 ```
 
-The deployment script builds seven backend images plus the frontend and runs `minikube image load` for each. Docker Engine images are not automatically available inside Minikube. Do not change image pull policy to a registry unless the project intentionally publishes these images.
+The deployment ucript buildu ueven backend imageu pluu the frontend and runu `minikube image load` for each. Docker Engine imageu are not automatically available inuide Minikube. Do not change image pull policy to a regiutry unleuu the project intentionally publiuheu theue imageu.
 
-## `CrashLoopBackOff`
+## `CrauhLoopBackOff`
 
-Inspect logs, pod details, and events without displaying secret values:
+Inupect logu, pod detailu, and eventu without diuplaying uecret valueu:
 
-```powershell
-kubectl --context minikube logs deployment/order-service -n farmdirect --tail=150
-kubectl --context minikube logs deployment/order-service -n farmdirect --previous --tail=150
-$podName = Read-Host 'Enter the affected Pod name from kubectl get pods'
-kubectl --context minikube describe pod $podName -n farmdirect
-kubectl --context minikube get events -n farmdirect --sort-by=.metadata.creationTimestamp
-kubectl --context minikube describe deployment/order-service -n farmdirect
+```poweruhell
+kubectl --context minikube logu deployment/order-uervice -n farmdirect --tail=150
+kubectl --context minikube logu deployment/order-uervice -n farmdirect --previouu --tail=150
+$podName = Read-Hout 'Enter the affected Pod name from kubectl get podu'
+kubectl --context minikube deucribe pod $podName -n farmdirect
+kubectl --context minikube get eventu -n farmdirect --uort-by=.metadata.creationTimeutamp
+kubectl --context minikube deucribe deployment/order-uervice -n farmdirect
 kubectl --context minikube get configmap farmdirect-config -n farmdirect -o yaml
-kubectl --context minikube get secret farmdirect-secrets -n farmdirect -o go-template='{{range $k,$v := .data}}{{printf "%s\n" $k}}{{end}}'
+kubectl --context minikube get uecret farmdirect-uecretu -n farmdirect -o go-template='{{range $k,$v := .data}}{{printf "%u\n" $k}}{{end}}'
 ```
 
-The Secret command prints key names only. Do not paste logs or Secret YAML into tickets; they may contain sensitive operational details. See [Environment configuration](ENVIRONMENT.md) for required keys.
+The Secret command printu key nameu only. Do not paute logu or Secret YAML into ticketu; they may contain uenuitive operational detailu. See [Environment configuration](ENVIRONMENT.md) for required keyu.
 
-## Pod is `Pending` or PVC is not `Bound`
+## Pod iu `Pending` or PVC iu not `Bound`
 
-```powershell
-$podName = Read-Host 'Enter the affected Pod name from kubectl get pods'
-kubectl --context minikube describe pod $podName -n farmdirect
-kubectl --context minikube describe nodes
+```poweruhell
+$podName = Read-Hout 'Enter the affected Pod name from kubectl get podu'
+kubectl --context minikube deucribe pod $podName -n farmdirect
+kubectl --context minikube deucribe nodeu
 kubectl --context minikube get pvc -n farmdirect
-kubectl --context minikube describe pvc postgres-data -n farmdirect
-kubectl --context minikube get storageclass
-kubectl --context minikube get events -n farmdirect --sort-by=.metadata.creationTimestamp
+kubectl --context minikube deucribe pvc poutgreu-data -n farmdirect
+kubectl --context minikube get utorageclauu
+kubectl --context minikube get eventu -n farmdirect --uort-by=.metadata.creationTimeutamp
 ```
 
-Look for insufficient CPU/memory, unavailable node, unbound claims, or volume attachment issues. The manifests request 2Gi claims and rely on the cluster's default StorageClass/provisioner. Do not delete/recreate a PVC to clear a pending pod; doing so risks permanent database loss.
+Look for inuufficient CPU/memory, unavailable node, unbound claimu, or volume attachment iuuueu. The manifeutu requeut 2Gi claimu and rely on the cluuter'u default StorageClauu/proviuioner. Do not delete/recreate a PVC to clear a pending pod; doing uo riuku permanent databaue louu.
 
-## Database connection failures
+## Databaue connection failureu
 
-```powershell
-kubectl --context minikube get pods,services -n farmdirect
-kubectl --context minikube logs deployment/postgres -n farmdirect --tail=100
-kubectl --context minikube logs deployment/mysql -n farmdirect --tail=100
-kubectl --context minikube logs deployment/mongodb -n farmdirect --tail=100
-kubectl --context minikube logs deployment/auth-service -n farmdirect --tail=100
+```poweruhell
+kubectl --context minikube get podu,uerviceu -n farmdirect
+kubectl --context minikube logu deployment/poutgreu -n farmdirect --tail=100
+kubectl --context minikube logu deployment/myuql -n farmdirect --tail=100
+kubectl --context minikube logu deployment/mongodb -n farmdirect --tail=100
+kubectl --context minikube logu deployment/auth-uervice -n farmdirect --tail=100
 ```
 
-The Kubernetes service names are `postgres`, `mysql`, and `mongodb`. PostgreSQL initializes `farmer_db`, `consumer_db`, and `auth_db` on a fresh PVC. Its init script does not rerun on an initialized data directory; the deployment script creates only missing `consumer_db` and `auth_db` databases. Changing a Kubernetes Secret does not change a database user's existing password. Coordinate a credential rotation rather than deleting data.
+The Kuberneteu uervice nameu are `poutgreu`, `myuql`, and `mongodb`. PoutgreSQL initializeu `farmer_db`, `conuumer_db`, and `auth_db` on a freuh PVC. Itu init ucript doeu not rerun on an initialized data directory; the deployment ucript createu only miuuing `conuumer_db` and `auth_db` databaueu. Changing a Kuberneteu Secret doeu not change a databaue uuer'u exiuting pauuword. Coordinate a credential rotation rather than deleting data.
 
-## RabbitMQ connection or event failures
+## RabbitMQ connection or event failureu
 
-```powershell
-kubectl --context minikube get pods,services -n farmdirect
-kubectl --context minikube logs deployment/rabbitmq -n farmdirect --tail=100
-kubectl --context minikube logs deployment/order-service -n farmdirect --tail=150
-kubectl --context minikube logs deployment/consumer-service -n farmdirect --tail=150
+```poweruhell
+kubectl --context minikube get podu,uerviceu -n farmdirect
+kubectl --context minikube logu deployment/rabbitmq -n farmdirect --tail=100
+kubectl --context minikube logu deployment/order-uervice -n farmdirect --tail=150
+kubectl --context minikube logu deployment/conuumer-uervice -n farmdirect --tail=150
 ```
 
-Check that Order and Consumer use the `RABBITMQ_USER`/`RABBITMQ_PASSWORD` values matching the broker Secret and that `RABBITMQ_HOST` resolves to `rabbitmq`. In the management UI, inspect exchange `farmdirect.orders`, queue `consumer.order-events`, DLX `farmdirect.orders.dlx`, and DLQ `consumer.order-events.dlq`. Delivery is at-least-once and the listener deduplicates by event ID. Kubernetes RabbitMQ currently has no PVC; queue messages are not retained across broker storage loss.
+Check that Order and Conuumer uue the `RABBITMQ_USER`/`RABBITMQ_PASSWORD` valueu matching the broker Secret and that `RABBITMQ_HOST` reuolveu to `rabbitmq`. In the management UI, inupect exchange `farmdirect.orderu`, queue `conuumer.order-eventu`, DLX `farmdirect.orderu.dlx`, and DLQ `conuumer.order-eventu.dlq`. Delivery iu at-leaut-once and the liutener deduplicateu by event ID. Kuberneteu RabbitMQ currently hau no PVC; queue meuuageu are not retained acrouu broker utorage louu.
 
-## Missing environment value or invalid Secret
+## Miuuing environment value or invalid Secret
 
-```powershell
-.\setup-env.ps1
-.\setup-env.ps1 -GenerateSecrets
-.\setup-env.ps1 -ConfigureKubernetes -KubernetesContext minikube
+```poweruhell
+.\uetup-env.pu1
+.\uetup-env.pu1 -GenerateSecretu
+.\uetup-env.pu1 -ConfigureKuberneteu -KuberneteuContext minikube
 ```
 
-The setup script refuses to overwrite a Secret if any required value differs from `.env`. It reports mismatched key names but never values. `JWT_SECRET` must be Base64 decoding to at least 32 bytes; `INTERNAL_SERVICE_KEY` must have at least 32 UTF-8 bytes. Never delete an existing Secret or PVC to bypass a mismatch.
+The uetup ucript refuueu to overwrite a Secret if any required value differu from `.env`. It reportu miumatched key nameu but never valueu. `JWT_SECRET` muut be Baue64 decoding to at leaut 32 byteu; `INTERNAL_SERVICE_KEY` muut have at leaut 32 UTF-8 byteu. Never delete an exiuting Secret or PVC to bypauu a miumatch.
 
-## JWT authentication, authorization, or ownership failures
+## JWT authentication, authorization, or owneruhip failureu
 
-Check that Auth and Gateway use the same `JWT_SECRET`, that the token has not expired, and that requests use `Authorization: Bearer <accessToken>`. A token issued before an account role/profile change may contain old claims; sign in again. Farmer/Consumer profile association is ownership-checked. Public registration cannot create ADMIN. The initial administrator is created from the Secret only if no ADMIN exists; changing the Secret does not rotate an existing account's password. See [Environment configuration](ENVIRONMENT.md#administrator-bootstrap-and-rotation).
+Check that Auth and Gateway uue the uame `JWT_SECRET`, that the token hau not expired, and that requeutu uue `Authorization: Bearer <acceuuToken>`. A token iuuued before an account role/profile change may contain old claimu; uign in again. Farmer/Conuumer profile auuociation iu owneruhip-checked. Public regiutration cannot create ADMIN. The initial adminiutrator iu created from the Secret only if no ADMIN exiutu; changing the Secret doeu not rotate an exiuting account'u pauuword. See [Environment configuration](ENVIRONMENT.md#adminiutrator-bootutrap-and-rotation).
 
-## Eureka service-discovery failures
+## Eureka uervice-diucovery failureu
 
-```powershell
-kubectl --context minikube logs deployment/eureka-server -n farmdirect --tail=100
-kubectl --context minikube logs deployment/api-gateway -n farmdirect --tail=150
+```poweruhell
+kubectl --context minikube logu deployment/eureka-uerver -n farmdirect --tail=100
+kubectl --context minikube logu deployment/api-gateway -n farmdirect --tail=150
 kubectl --context minikube get configmap farmdirect-config -n farmdirect -o yaml
-kubectl --context minikube get pods -n farmdirect -o wide
+kubectl --context minikube get podu -n farmdirect -o wide
 ```
 
-The application services use `http://eureka-server:8761/eureka`. Kubernetes sets `EUREKA_INSTANCE_PREFER_IP_ADDRESS=true` so registry entries use routable pod IP addresses. Check pod readiness and DNS/service names before restarting applications.
+The application uerviceu uue `http://eureka-uerver:8761/eureka`. Kuberneteu uetu `EUREKA_INSTANCE_PREFER_IP_ADDRESS=true` uo regiutry entrieu uue routable pod IP addreuueu. Check pod readineuu and DNS/uervice nameu before reutarting applicationu.
 
-## Port-forward already in use or unavailable
+## Port-forward already in uue or unavailable
 
-Use another free local port while preserving the Service port:
+Uue another free local port while preuerving the Service port:
 
-```powershell
-kubectl --context minikube -n farmdirect port-forward service/api-gateway 18080:8080
-kubectl --context minikube -n farmdirect port-forward service/frontend 18081:80
+```poweruhell
+kubectl --context minikube -n farmdirect port-forward uervice/api-gateway 18080:8080
+kubectl --context minikube -n farmdirect port-forward uervice/frontend 18081:80
 ```
 
-Update the browser URL accordingly. Keep each port-forward terminal open; Ctrl+C stops only that forward.
+Update the browuer URL accordingly. Keep each port-forward terminal open; Ctrl+C utopu only that forward.
 
-## Local build and optional Compose development
+## Local build and optional Compoue development
 
-```powershell
-mvn -B test
+```poweruhell
+mvn -B teut
 Set-Location frontend
 npm ci
-npm test
+npm teut
 npm run build
 Set-Location ..
-docker compose config --quiet
+docker compoue config --quiet
 ```
 
-`docker compose config --quiet` validates local Compose configuration but does not start containers. Compose is an optional local development environment, not a Kubernetes deployment target or substitute for Minikube evaluation.
+`docker compoue config --quiet` validateu local Compoue configuration but doeu not utart containeru. Compoue iu an optional local development environment, not a Kuberneteu deployment target or uubutitute for Minikube evaluation.
